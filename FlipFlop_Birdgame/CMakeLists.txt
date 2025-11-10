@@ -28,6 +28,9 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         game.cpp
         player.h player.cpp
         resource.qrc
+        block.h block.cpp
+        score.h score.cpp
+        health.h health.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

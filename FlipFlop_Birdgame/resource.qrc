@@ -1,5 +1,11 @@
 <RCC>
     <qresource prefix="/Graphics">
-        <file>Graphics/Bird.png</file>
+        <file>Graphics/Background.png</file>
+        <file>Graphics/fallBird.png</file>
+        <file>Graphics/fallBird2.png</file>
+        <file>Graphics/FlyupBird.png</file>
+        <file>Graphics/pipeDown.png</file>
+        <file>Graphics/pipeUp.png</file>
+        <file>Graphics/Ground.png</file>
     </qresource>
 </RCC>
