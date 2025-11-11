@@ -8,7 +8,9 @@
 
 Player::Player(QGraphicsItem *parent): QObject(), QGraphicsPixmapItem(parent)
 {
+    mstate=fall1;
     setPixmap(QPixmap(":/Graphics/Graphics/fallBird.png"));
+    this->setPos(270,70);
     CollisionTimer = new QTimer(this);
     CollisionTimer->start(1);
     connect(CollisionTimer, &QTimer::timeout, this, &Player::CheckCollision);
@@ -19,25 +21,45 @@ void Player::FallDown()
     {
         return;
     }
-    if(x()<=0)
+    if(x()<=250)
     {
-        setPos(0,y()+2);
+        setPos(250,y()+5);
     }
-    setPos(x()-1, y()+2);
+    setPos(x()-2, y()+5);
 
 }
 void Player::flyUp()
 {
-    setPos(x()+30, y()-50);
+    setPos(x()+20, y()-50);
     emit flewUp();
+    mstate=fly;
 }
 
+void Player::ChangeSprite()
+{
+    if(mstate==fly)
+    {
+        setPixmap(QPixmap(":/Graphics/Graphics/FlyupBird.png"));
+        mstate=flied;
+    }
+    else if(mstate==fall1 || mstate==flied)
+    {
+        setPixmap(QPixmap(":/Graphics/Graphics/fallBird.png"));
+        mstate=fall2;
+    }
+    else if(mstate==fall2)
+    {
+        setPixmap(QPixmap(":/Graphics/Graphics/fallBird2.png"));
+        mstate=fall1;
+    }
+
+}
 
 void Player::CheckCollision()
 {
     QList<QGraphicsItem*> current = collidingItems();
     QSet<QGraphicsItem*> currentSet;
-    for (QGraphicsItem* it : current) {
+    for (QGraphicsItem* it : std::as_const(current)) {
         currentSet.insert(it);
     }
 
@@ -53,29 +75,25 @@ void Player::CheckCollision()
         }
     }
 
-    QList<QGraphicsItem*> prev = mColliding.values();
-    for (QGraphicsItem* oldItem : prev) {
-        if (!currentSet.contains(oldItem) || oldItem->scene() == nullptr) {
-            mColliding.remove(oldItem);
-        }
-    }
+    //     QList<QGraphicsItem*> prev = mColliding.values();
+    //     for (QGraphicsItem* oldItem : prev) {
+    //         if (!currentSet.contains(oldItem) || oldItem->scene() == nullptr) {
+    //             mColliding.remove(oldItem);
+    //         }
+    //     }
 }
 void Player::deadth()
 {
-    // emit the death signal first so connected slots (e.g. Game::gameOver)
-    // are invoked while this object is still valid
     emit Died();
 
-    // remove the graphics item from the scene if present, then schedule
-    // safe deletion of the QObject part. deleteLater() is safer than
-    // delete this because slots triggered by the signal may still be
-    // running and deleting 'this' immediately can cause undefined behavior.
-    if (scene()) {
-        scene()->removeItem(this);
-    }
-    // schedule deletion of the QObject; the QGraphicsPixmapItem part will
-    // be destroyed when the QObject is deleted (multiple inheritance).
-    this->deleteLater();
+    if (CollisionTimer) CollisionTimer->stop();
+
+    if (scene()) scene()->removeItem(this);
+
+    setEnabled(false);
+    hide();
+
+    deleteLater();
 }
 void Player::keyPressEvent(QKeyEvent* event)
 {
@@ -84,7 +102,7 @@ void Player::keyPressEvent(QKeyEvent* event)
             flyUp();
         }
     }
-    if(event->key()== Qt::Key_Left)
+    if(event->key()== Qt::Key_Control)
     {
 
     }

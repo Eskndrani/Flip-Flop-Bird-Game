@@ -1,11 +1,14 @@
 #include "game.h"
 
+#include "coin.h"
 #include "player.h"
 #include <QTimer>
 #include <Qbrush>
 #include <QGraphicsScene>
 #include <QKeyEvent>
 #include "block.h"
+#include "bestscore.h"
+#include <QDebug>
 #include <cstdlib>
 #include <ctime>
 
@@ -41,15 +44,21 @@ Game::Game(QWidget* parent): QGraphicsView(parent)
     score = new Score();
     myscene->addItem(score);
     score->setPos(10,10);
-
     connect(mPlayer, &Player::flewUp, score, &Score::increase);
+
+    bestScore = new BestScore();
+    myscene->addItem(bestScore);
+    bestScore->setPos(200, 10);
 
     mPlayer->setFlag(QGraphicsItem::ItemIsFocusable);
     mPlayer->setFocus();
     
     QTimer* falltimer= new QTimer(this);
-    falltimer->start(20);
+    falltimer->start(50);
     connect(falltimer,&QTimer::timeout,mPlayer,&Player::FallDown);
+    QTimer* SpriteChanger= new QTimer(this);
+    SpriteChanger->start(100);
+    connect(SpriteChanger,&QTimer::timeout,mPlayer,&Player::ChangeSprite);
 
     QTimer* MakeBlock= new QTimer(this);
     MakeBlock->start(1500);
@@ -63,30 +72,99 @@ Game::~Game()
 
 void Game::create_Block()
 {
-    BLOCK* block1= new BLOCK(nullptr, "pipeUp");
-    int random_y= rand()%200 +50;
+    BLOCK* block1= new BLOCK(nullptr, "pipeUp (1)");
+    int random_y= rand()%200 +20;
     block1->setPos(1080, random_y-block1->pixmap().height());
 
-    BLOCK* block2= new BLOCK(nullptr, "pipeDown");
+    BLOCK* block2= new BLOCK(nullptr, "pipeDown (1)");
     block2->setPos(1080, random_y +150);
+
+    int coin_type=rand()%3;
+    int put_coin=rand()%int(std::pow(5,3-coin_type));
 
     myscene->addItem(block1);
     myscene->addItem(block2);
 
-    QTimer* blocktimer= new QTimer(this);
-    blocktimer->start(35);
-    connect(blocktimer,&QTimer::timeout,block1,&BLOCK::approach);
-    connect(blocktimer,&QTimer::timeout,block2,&BLOCK::approach);
+
+    QTimer* t1 = new QTimer(block1);
+    t1->start(35);
+    connect(t1, &QTimer::timeout, block1, &BLOCK::approach);
+
+    QTimer* t2 = new QTimer(block2);
+    t2->start(35);
+    connect(t2, &QTimer::timeout, block2, &BLOCK::approach);
+
+    if(!put_coin)
+    {
+        Coin* coin= new Coin(nullptr,coin_type);
+        coin->setPos(1080,random_y +50);
+        myscene->addItem(coin);
+        QTimer* tcoin = new QTimer(coin);
+        tcoin->start(35);
+        connect(tcoin, &QTimer::timeout, coin, &Coin::approach);
+        connect(coin, &Coin::taken, score, &Score::increase);
+    }
 }
 
 void Game::gameOver()
 {
-    myscene->clear();
-    QGraphicsTextItem* gameOverText = new QGraphicsTextItem("Game Over");
+    
+
+
+    int finalScore = score ? score->getScore() : 0;
+    int previousBest = bestScore ? bestScore->getBestScore() : 0;
+
+    if (mPlayer) {
+        disconnect(mPlayer, nullptr, this, nullptr);
+    }
+
+    if (scene()) {
+        const QList<QGraphicsItem*> sceneItems = scene()->items();
+        for (QGraphicsItem* it : sceneItems) {
+            QObject* obj = dynamic_cast<QObject*>(it);
+            if (!obj) continue;
+            QList<QTimer*> itemTimers = obj->findChildren<QTimer*>();
+            for (QTimer* t : itemTimers) {
+                if (t->isActive()) t->stop();
+                t->disconnect();
+                t->deleteLater();
+            }
+                    qDebug() << "Game::gameOver() called";
+        }
+    }
+
+    QList<QTimer*> timers = this->findChildren<QTimer*>();
+    for (QTimer* t : timers) {
+        if (t->isActive()) t->stop();
+        t->disconnect();
+        t->deleteLater();
+    }
+
+    
+
+    if (bestScore) bestScore->saveBestScore(finalScore);
+
+    if (scene()) scene()->clear();
+
+    if (mPlayer) {
+        mPlayer->deleteLater();
+        mPlayer = nullptr;
+    }
+
+    int displayedBest = std::max(previousBest, finalScore);
+
+    QGraphicsTextItem* gameOverText = new QGraphicsTextItem(
+        "Game Over\nYour Score: " + QString::number(finalScore) +
+        "\nBest Score: " + QString::number(displayedBest)
+    );
     gameOverText->setDefaultTextColor(Qt::red);
+                    qDebug() << "Stopped" << timers.size() << "game-owned timers";
     gameOverText->setFont(QFont("times", 50));
-    gameOverText->setPos(400, 200);
+    gameOverText->setPos(300, 150);
+                    qDebug() << "Saving best score" << finalScore;
+                    qDebug() << "Best score saved (now:" << (bestScore ? bestScore->getBestScore() : -1) << ")";
     myscene->addItem(gameOverText);
+
 }
 void Game::keyPressEvent(QKeyEvent* event)
 {

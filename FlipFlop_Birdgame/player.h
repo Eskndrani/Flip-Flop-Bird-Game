@@ -13,6 +13,12 @@ class Player:public QObject ,public QGraphicsPixmapItem
     Q_OBJECT
     Health* health;
     QTimer* CollisionTimer;
+    enum Spritestate
+    {
+        fly ,flied ,fall1 ,fall2
+    };
+    Spritestate mstate;
+
     QSet<QGraphicsItem*> mColliding;
 public:
     Player(QGraphicsItem* parent = nullptr);
@@ -22,8 +28,9 @@ public slots:
     void flyUp();
     void CheckCollision();
     void deadth();
+    void ChangeSprite();
 signals:
-    void flewUp();
+    void flewUp(int v=1);
     void Died();
 protected:
     void keyPressEvent(QKeyEvent* event) override;

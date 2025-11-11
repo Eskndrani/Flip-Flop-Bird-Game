@@ -31,6 +31,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         block.h block.cpp
         score.h score.cpp
         health.h health.cpp
+        coin.h coin.cpp
+        bestscore.h bestscore.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

@@ -9,6 +9,6 @@ void BLOCK::approach()
     setPos(x()-5,y());
     if(x()<=0)
     {
-        delete this;
+        this->deleteLater();
     }
 }

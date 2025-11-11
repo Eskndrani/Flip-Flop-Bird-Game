@@ -7,6 +7,7 @@
 #include <QGraphicsScene>
 #include "player.h"
 #include "score.h"
+#include "bestscore.h"
 
 
 class Game : public QGraphicsView
@@ -15,6 +16,7 @@ class Game : public QGraphicsView
     QGraphicsScene* myscene;
     Player* mPlayer;
     Score* score;
+    BestScore* bestScore;
 public:
     Game(QWidget *parent = nullptr);
     ~Game();

@@ -7,5 +7,13 @@
         <file>Graphics/pipeDown.png</file>
         <file>Graphics/pipeUp.png</file>
         <file>Graphics/Ground.png</file>
+        <file>Graphics/pipeDown (1).png</file>
+        <file>Graphics/pipeUp (1).png</file>
+        <file>Graphics/Coin0.png</file>
+        <file>Graphics/Coin1.png</file>
+        <file>Graphics/Coin2.png</file>
+    </qresource>
+    <qresource prefix="/data">
+        <file>data/Best_Score.txt</file>
     </qresource>
 </RCC>

@@ -6,6 +6,7 @@ Health::Health(QGraphicsItem* parent): QGraphicsTextItem(parent) {
     setPlainText(QString("Health: " + QString::number(mHealth)));
     setDefaultTextColor(Qt::red);
     setFont(QFont("times", 16));
+    setZValue(10);
 }
 
 bool Health::decrease()
