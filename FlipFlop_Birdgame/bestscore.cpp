@@ -1,7 +1,7 @@
 #include "bestscore.h"
 #include <QFile>
 #include <QTextStream>
-
+#include <QDebug>
 static QString makeBestFilePath()
 {
     QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -14,6 +14,7 @@ static QString makeBestFilePath()
 BestScore::BestScore()
 {
     mfilename = bestFilePath();
+    qDebug()<< mfilename;
     loadBestScore();
     setPlainText(QString("Best Score: " + QString::number(mbestscore)));
     setDefaultTextColor(Qt::blue);
